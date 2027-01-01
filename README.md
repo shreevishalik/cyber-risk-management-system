@@ -104,43 +104,6 @@ The app opens at `http://localhost:8501`. On first launch, it automatically crea
 
 ---
 
-## Where & How to Check Your Database and Files
-
-| What | Location | How to Inspect |
-|---|---|---|
-| **SQLite Database** | `data/risk_register.db` | Created automatically on first run (gitignored). Inspect with Python or **DB Browser for SQLite**. |
-| **Table Schema & Data** | Table `risks` inside `data/risk_register.db` | Run the quick Python command below to print rows and counts. |
-| **Downloaded Reports** | Your browser's `Downloads` folder | Clicking **Download Excel Register** or **Download Word Report** generates fresh files from live DB data. |
-| **App Logs** | Terminal running `streamlit run app.py` | Shows live HTTP port, warnings, or Python tracebacks. |
-| **Hero Artwork** | `assets/cyber_guardian.png` | Embedded locally as a base64 data URI so it works offline. |
-
-### Quick Python Command to Inspect the Database
-```powershell
-.\.venv\Scripts\python.exe -c "import sqlite3; conn = sqlite3.connect('data/risk_register.db'); print('Total rows:', conn.execute('SELECT COUNT(*) FROM risks').fetchone()[0]); print('\n'.join(str(r) for r in conn.execute('SELECT risk_code, title, likelihood, impact, status FROM risks ORDER BY risk_code').fetchall()))"
-```
-
-### How to Reset Back to the Original 18 Starter Risks
-1. Stop Streamlit (`Ctrl + C`).
-2. Delete `data/risk_register.db`.
-3. Run `streamlit run app.py` again — it recreates and reseeds the 18 risks automatically.
-
----
-
-## Running Tests
-
-```bash
-pytest -v
-```
-
-Tests verify:
-- Exact scoring boundaries (`1–4`, `5–12`, `15–25`), invalid/impossible scores (`13`, `14`), and type safety
-- Database CRUD lifecycle, idempotent seeding, validation errors, and SQL injection resistance
-- Risk register text search and multi-filter combinations
-- Dashboard 5×5 matrix bucketing and Top 5 sorting
-- Excel formula-injection escaping, sheet structure, colour fills, and Word live-data report sections
-
----
-
 ## Risk Scoring Methodology
 
 Every score and risk level is **calculated in code** inside `scoring.py` and never stored in SQLite or typed by hand:
@@ -162,16 +125,6 @@ Each risk is mapped to its primary official **NIST Cybersecurity Framework (CSF)
 
 ---
 
-## Deploying to Streamlit Community Cloud (Free)
-
-1. Ensure all changes are pushed to your GitHub `main` branch.
-2. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
-3. Click **New app**, select `shreevishalik/cyber-risk-management-system`, branch `main`, and main file `app.py`.
-4. Click **Deploy** (no secrets or API keys needed).
-
-> **Note on cloud storage:** Streamlit Community Cloud uses ephemeral container storage. If the app sleeps or restarts, `data/risk_register.db` resets cleanly to the 18 starter risks.
-
----
 
 ## Security & Engineering Decisions
 
