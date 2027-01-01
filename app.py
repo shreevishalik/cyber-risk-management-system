@@ -5,6 +5,7 @@ import streamlit as st
 from config import APP_TITLE, COMPANY_NAME, COMPANY_SUMMARY, NIST_FUNCTION_DESCRIPTIONS
 from database import get_all_risks, seed_if_empty
 from ui.dashboard import render_dashboard_page
+from ui.exports import render_exports_page
 from ui.forms import render_manage_risks_page
 from ui.register import render_register_page
 
@@ -25,7 +26,7 @@ def main() -> None:
         st.divider()
         page = st.radio(
             "Navigate",
-            options=["Dashboard", "Risk Register", "Add / Edit / Delete"],
+            options=["Dashboard", "Risk Register", "Add / Edit / Delete", "Exports"],
             index=0,
         )
         st.divider()
@@ -41,11 +42,7 @@ def main() -> None:
             for function_name, description in NIST_FUNCTION_DESCRIPTIONS.items():
                 st.markdown(f"- **{function_name}:** {description}")
         st.divider()
-        st.caption(
-            "Coming next:\n"
-            "- Phase 4: Excel & Word exports\n"
-            "- Phase 5: UI polish, README & final checks"
-        )
+        st.caption("Coming next:\n- Phase 5: UI polish, README & final checks")
 
     st.title(APP_TITLE)
     st.caption(f"{COMPANY_NAME} — {COMPANY_SUMMARY} All data shown is fictional.")
@@ -56,6 +53,8 @@ def main() -> None:
         render_register_page(risks)
     elif page == "Add / Edit / Delete":
         render_manage_risks_page(risks)
+    elif page == "Exports":
+        render_exports_page(risks)
 
 
 if __name__ == "__main__":
