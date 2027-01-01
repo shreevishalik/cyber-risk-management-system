@@ -1,21 +1,31 @@
-"""Searchable and filterable Risk Register view."""
+"""Searchable and filterable Risk Register view (calm dark crimson theme)."""
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 import pandas as pd
 import streamlit as st
 
 from config import (
-    LEVEL_BG_COLORS,
-    LEVEL_COLORS,
+    COMPANY_NAME,
     LEVEL_ORDER,
     NIST_CSF_FUNCTIONS,
     STATUS_OPTIONS,
     TREATMENT_OPTIONS,
 )
 from scoring import summarize_levels
+from ui.theme import (
+    CRIMSON_COLORS,
+    STATUS_COLORS,
+    badge_html,
+    compact_html,
+    render_kpi_row,
+    render_page_header,
+    render_section_heading,
+    status_badge_html,
+)
 
 SEARCHABLE_FIELDS = (
     "risk_code",
@@ -73,39 +83,47 @@ def filter_risks(
 
 
 def _style_level_cell(value: Any) -> str:
-    if value in LEVEL_BG_COLORS:
-        bg = LEVEL_BG_COLORS[value]
-        fg = LEVEL_COLORS[value]
-        return f"background-color: {bg}; color: {fg}; font-weight: 600;"
+    if value in ("High", "Medium", "Low"):
+        p = CRIMSON_COLORS[value]
+        return f"background-color: {p['bg']}; color: {p['hex']}; font-weight: 700;"
+    return ""
+
+
+def _style_status_cell(value: Any) -> str:
+    if value in STATUS_COLORS:
+        p = STATUS_COLORS[value]
+        return f"background-color: {p['bg']}; color: {p['hex']}; font-weight: 600;"
     return ""
 
 
 def render_register_page(risks: list[dict[str, Any]]) -> None:
     """Render the searchable, filterable Risk Register screen."""
-    st.header("Risk Register")
-    st.caption(
-        "Search across titles, assets, threats, vulnerabilities, controls, and owners, "
-        "then combine filters to narrow down priorities."
+    render_page_header(
+        title="Risk Register",
+        subtitle="Full inventory of identified risks, calculated scores, NIST CSF 2.0 mapping, and status.",
+        org_badge=f"{COMPANY_NAME} · {len(risks)} Records",
+        eyebrow="INVENTORY · SEARCH & FILTER",
     )
 
     all_categories = sorted({risk["category"] for risk in risks})
 
-    search_query = st.text_input(
-        "Search risks",
-        placeholder="e.g. password, cloud, RSK-003, IT Manager, ransomware...",
-    )
-
-    f_col1, f_col2, f_col3, f_col4, f_col5 = st.columns(5)
-    with f_col1:
-        selected_levels = st.multiselect("Risk Level", list(LEVEL_ORDER))
-    with f_col2:
-        selected_categories = st.multiselect("Category", all_categories)
-    with f_col3:
-        selected_functions = st.multiselect("NIST CSF 2.0", list(NIST_CSF_FUNCTIONS))
-    with f_col4:
-        selected_statuses = st.multiselect("Status", list(STATUS_OPTIONS))
-    with f_col5:
-        selected_treatments = st.multiselect("Treatment", list(TREATMENT_OPTIONS))
+    with st.container(border=True):
+        search_query = st.text_input(
+            "Search register",
+            placeholder="Search ID, title, asset, threat, vulnerability, control, or owner...",
+            label_visibility="collapsed",
+        )
+        f_col1, f_col2, f_col3, f_col4, f_col5 = st.columns(5)
+        with f_col1:
+            selected_levels = st.multiselect("Risk Level", list(LEVEL_ORDER), placeholder="All levels")
+        with f_col2:
+            selected_categories = st.multiselect("Category", all_categories, placeholder="All categories")
+        with f_col3:
+            selected_functions = st.multiselect("NIST CSF 2.0", list(NIST_CSF_FUNCTIONS), placeholder="All functions")
+        with f_col4:
+            selected_statuses = st.multiselect("Status", list(STATUS_OPTIONS), placeholder="All statuses")
+        with f_col5:
+            selected_treatments = st.multiselect("Treatment", list(TREATMENT_OPTIONS), placeholder="All treatments")
 
     filtered_risks = filter_risks(
         risks,
@@ -118,14 +136,18 @@ def render_register_page(risks: list[dict[str, Any]]) -> None:
     )
 
     counts = summarize_levels(filtered_risks)
-    m_col1, m_col2, m_col3, m_col4 = st.columns(4)
-    m_col1.metric("Showing Risks", f"{len(filtered_risks)} / {len(risks)}")
-    m_col2.metric("High (15–25)", counts["High"])
-    m_col3.metric("Medium (5–12)", counts["Medium"])
-    m_col4.metric("Low (1–4)", counts["Low"])
+    st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
+    render_kpi_row(
+        [
+            {"label": "Matching Risks", "value": f"{len(filtered_risks)} / {len(risks)}", "meta": "Filtered register view", "variant": "crimson"},
+            {"label": "High", "value": str(counts["High"]), "meta": "Score 15–25", "variant": "high"},
+            {"label": "Medium", "value": str(counts["Medium"]), "meta": "Score 5–12", "variant": "medium"},
+            {"label": "Low", "value": str(counts["Low"]), "meta": "Score 1–4", "variant": "low"},
+        ]
+    )
 
     if not filtered_risks:
-        st.info("No risks match your current search and filter selections. Clear one or more filters to view records.")
+        st.info("No risks match your current search and filter selections. Clear a filter to view records.")
         return
 
     df = pd.DataFrame(filtered_risks)
@@ -169,39 +191,85 @@ def render_register_page(risks: list[dict[str, Any]]) -> None:
     }
 
     table_df = df[display_columns].rename(columns=column_labels)
-    styled_df = table_df.style.map(_style_level_cell, subset=["Level", "Res. Level"])
+    styled_df = (
+        table_df.style
+        .map(_style_level_cell, subset=["Level", "Res. Level"])
+        .map(_style_status_cell, subset=["Status"])
+    )
     st.dataframe(styled_df, width="stretch", hide_index=True)
 
-    st.subheader("Inspect Risk Details")
+    st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
+    render_section_heading(
+        "Risk Inspector",
+        "Select any record below to review full context, threat analysis, and control plan.",
+    )
     risk_options = {
         f"{risk['risk_code']} — {risk['title']} ({risk['level']}, {risk['score']})": risk
         for risk in filtered_risks
     }
-    selected_label = st.selectbox("Select a risk to view full details", list(risk_options.keys()))
+    selected_label = st.selectbox("Select risk", list(risk_options.keys()), label_visibility="collapsed")
     detail = risk_options[selected_label]
 
     with st.container(border=True):
-        top_left, top_right = st.columns([3, 1])
+        top_left, top_right = st.columns([3.0, 1.5])
         with top_left:
-            st.markdown(f"### {detail['risk_code']}: {detail['title']}")
-            st.write(detail["description"])
+            st.markdown(
+                compact_html(
+                    f"""
+                    <div style="font-family:Space Grotesk,sans-serif;font-size:0.75rem;font-weight:700;color:#FF4D5E;letter-spacing:0.08em;">
+                        {html.escape(detail['risk_code'])}
+                    </div>
+                    <div style="font-family:Space Grotesk,sans-serif;font-size:1.22rem;font-weight:700;color:#FFFFFF;margin:0.18rem 0 0.45rem 0;">
+                        {html.escape(detail['title'])}
+                    </div>
+                    <div style="font-size:0.9rem;color:#C8C2C7;line-height:1.55;">
+                        {html.escape(detail['description'])}
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
         with top_right:
-            st.metric("Inherent Score", f"{detail['score']} ({detail['level']})")
-            st.metric("Residual Score", f"{detail['residual_score']} ({detail['residual_level']})")
+            inh_badge = badge_html(detail["level"], f"{detail['score']} · {detail['level']}")
+            res_badge = badge_html(detail["residual_level"], f"{detail['residual_score']} · {detail['residual_level']}")
+            sts_badge = status_badge_html(detail["status"])
+            st.markdown(
+                compact_html(
+                    f"""
+                    <div style="text-align:right;">
+                        <div class="nr-meta-key">Inherent Risk</div>
+                        <div style="margin-bottom:0.55rem;">{inh_badge}</div>
+                        <div class="nr-meta-key">Residual Risk</div>
+                        <div style="margin-bottom:0.55rem;">{res_badge}</div>
+                        <div class="nr-meta-key">Status</div>
+                        <div>{sts_badge}</div>
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
 
-        d1, d2, d3 = st.columns(3)
-        d1.markdown(f"**Category:** {detail['category']}")
-        d1.markdown(f"**Asset Affected:** {detail['asset_affected']}")
-        d2.markdown(f"**NIST CSF 2.0 Function:** {detail['nist_function']}")
-        d2.markdown(f"**Treatment:** {detail['treatment']}")
-        d3.markdown(f"**Owner:** {detail['owner']}")
-        d3.markdown(f"**Status:** {detail['status']} | **Review Date:** {detail['review_date']}")
+        st.markdown(
+            compact_html(
+                f"""
+                <div class="nr-detail-meta">
+                    <div><div class="nr-meta-key">Category</div><div class="nr-meta-val">{html.escape(detail['category'])}</div></div>
+                    <div><div class="nr-meta-key">NIST CSF 2.0 Function</div><div class="nr-meta-val">{html.escape(detail['nist_function'])}</div></div>
+                    <div><div class="nr-meta-key">Owner</div><div class="nr-meta-val">{html.escape(detail['owner'])}</div></div>
+                    <div><div class="nr-meta-key">Asset Affected</div><div class="nr-meta-val">{html.escape(detail['asset_affected'])}</div></div>
+                    <div><div class="nr-meta-key">Treatment</div><div class="nr-meta-val">{html.escape(detail['treatment'])}</div></div>
+                    <div><div class="nr-meta-key">Review Date</div><div class="nr-meta-val">{html.escape(detail['review_date'])}</div></div>
+                </div>
+                """
+            ),
+            unsafe_allow_html=True,
+        )
 
         c1, c2 = st.columns(2)
-        c1.markdown(f"**Threat**\n\n{detail['threat']}")
-        c2.markdown(f"**Vulnerability**\n\n{detail['vulnerability']}")
+        c1.markdown(f"<div class='nr-meta-key'>Threat</div><div style='font-size:0.88rem;color:#C8C2C7;line-height:1.5;'>{html.escape(detail['threat'])}</div>", unsafe_allow_html=True)
+        c2.markdown(f"<div class='nr-meta-key'>Vulnerability</div><div style='font-size:0.88rem;color:#C8C2C7;line-height:1.5;'>{html.escape(detail['vulnerability'])}</div>", unsafe_allow_html=True)
 
+        st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
         k1, k2 = st.columns(2)
-        k1.markdown(f"**Existing Controls**\n\n{detail['existing_controls']}")
-        k2.markdown(f"**Recommended Controls**\n\n{detail['recommended_controls']}")
-
+        k1.markdown(f"<div class='nr-meta-key'>Existing Controls</div><div style='font-size:0.88rem;color:#C8C2C7;line-height:1.5;'>{html.escape(detail['existing_controls'])}</div>", unsafe_allow_html=True)
+        k2.markdown(f"<div class='nr-meta-key'>Recommended Controls</div><div style='font-size:0.88rem;color:#C8C2C7;line-height:1.5;'>{html.escape(detail['recommended_controls'])}</div>", unsafe_allow_html=True)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from datetime import date
 from typing import Any
 
@@ -9,6 +10,7 @@ import streamlit as st
 
 from config import (
     CATEGORY_OPTIONS,
+    COMPANY_NAME,
     IMPACT_LABELS,
     LIKELIHOOD_LABELS,
     NIST_CSF_FUNCTIONS,
@@ -18,6 +20,7 @@ from config import (
 )
 from database import add_risk, delete_risk, update_risk
 from scoring import calculate_score, get_risk_level
+from ui.theme import badge_html, compact_html, render_page_header, status_badge_html
 
 
 def _rating_format(value: int, labels: dict[int, str]) -> str:
@@ -36,14 +39,22 @@ def _render_score_preview(
     residual_level = get_risk_level(residual_score)
 
     p1, p2 = st.columns(2)
-    p1.info(
-        f"**Calculated Inherent Risk:** `{likelihood} × {impact} = {inherent_score}` "
-        f"(**{inherent_level}**)"
-    )
-    p2.success(
-        f"**Calculated Residual Risk:** `{residual_likelihood} × {residual_impact} = {residual_score}` "
-        f"(**{residual_level}**)"
-    )
+    with p1:
+        st.markdown(
+            f'<div class="nr-score-preview">'
+            f'<span>Inherent Risk: <strong>{likelihood} × {impact} = {inherent_score}</strong></span>'
+            f'{badge_html(inherent_level)}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    with p2:
+        st.markdown(
+            f'<div class="nr-score-preview">'
+            f'<span>Residual Risk: <strong>{residual_likelihood} × {residual_impact} = {residual_score}</strong></span>'
+            f'{badge_html(residual_level)}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
 
 def _render_risk_fields(
@@ -62,7 +73,7 @@ def _render_risk_fields(
     description = st.text_area(
         "Description *",
         value=initial.get("description", ""),
-        placeholder="Briefly explain the risk in plain English.",
+        placeholder="Briefly explain the risk scenario and potential impact on customer data.",
         key=f"{key_prefix}_description",
     )
 
@@ -120,11 +131,11 @@ def _render_risk_fields(
             key=f"{key_prefix}_vulnerability",
         )
 
-    st.markdown("**Inherent Risk Ratings (Before New Controls)**")
-    r1, r2 = st.columns(2)
+    st.divider()
+    r1, r2, rr1, rr2 = st.columns(4)
     with r1:
         likelihood = st.selectbox(
-            "Likelihood (1–5) *",
+            "Inherent Likelihood *",
             [1, 2, 3, 4, 5],
             index=int(initial.get("likelihood", 3)) - 1,
             format_func=lambda v: _rating_format(v, LIKELIHOOD_LABELS),
@@ -132,18 +143,15 @@ def _render_risk_fields(
         )
     with r2:
         impact = st.selectbox(
-            "Impact (1–5) *",
+            "Inherent Impact *",
             [1, 2, 3, 4, 5],
             index=int(initial.get("impact", 3)) - 1,
             format_func=lambda v: _rating_format(v, IMPACT_LABELS),
             key=f"{key_prefix}_impact",
         )
-
-    st.markdown("**Residual Risk Ratings (Expected After Controls)**")
-    rr1, rr2 = st.columns(2)
     with rr1:
         residual_likelihood = st.selectbox(
-            "Residual Likelihood (1–5) *",
+            "Residual Likelihood *",
             [1, 2, 3, 4, 5],
             index=int(initial.get("residual_likelihood", 2)) - 1,
             format_func=lambda v: _rating_format(v, LIKELIHOOD_LABELS),
@@ -151,7 +159,7 @@ def _render_risk_fields(
         )
     with rr2:
         residual_impact = st.selectbox(
-            "Residual Impact (1–5) *",
+            "Residual Impact *",
             [1, 2, 3, 4, 5],
             index=int(initial.get("residual_impact", 2)) - 1,
             format_func=lambda v: _rating_format(v, IMPACT_LABELS),
@@ -229,10 +237,11 @@ def _show_validation_errors(exc: ValueError) -> None:
 
 def render_manage_risks_page(risks: list[dict[str, Any]]) -> None:
     """Render tabs for Adding, Editing, and Deleting risks."""
-    st.header("Manage Risks")
-    st.caption(
-        "Scores and risk levels are calculated automatically from likelihood × impact. "
-        "Fields marked * are required."
+    render_page_header(
+        title="Manage Risks",
+        subtitle="Add new assessments, update existing records, or remove retired entries safely.",
+        org_badge=f"{COMPANY_NAME} · Auto-Scored",
+        eyebrow="LIFECYCLE · CREATE / UPDATE / DELETE",
     )
 
     flash_message = st.session_state.pop("flash_success", None)
@@ -242,21 +251,20 @@ def render_manage_risks_page(risks: list[dict[str, Any]]) -> None:
     add_tab, edit_tab, delete_tab = st.tabs(["Add Risk", "Edit Risk", "Delete Risk"])
 
     with add_tab:
-        st.subheader("Add a New Risk")
-        payload = _render_risk_fields("add")
-        if st.button("Save New Risk", type="primary", key="btn_save_new_risk"):
-            try:
-                created = add_risk(payload)
-                st.session_state["flash_success"] = (
-                    f"Added {created['risk_code']} ({created['title']}) — "
-                    f"Inherent Score: {created['score']} ({created['level']})."
-                )
-                st.rerun()
-            except ValueError as exc:
-                _show_validation_errors(exc)
+        with st.container(border=True):
+            payload = _render_risk_fields("add")
+            if st.button("Save New Risk", type="primary", key="btn_save_new_risk"):
+                try:
+                    created = add_risk(payload)
+                    st.session_state["flash_success"] = (
+                        f"Added {created['risk_code']} ({created['title']}) — "
+                        f"Inherent Score: {created['score']} ({created['level']})."
+                    )
+                    st.rerun()
+                except ValueError as exc:
+                    _show_validation_errors(exc)
 
     with edit_tab:
-        st.subheader("Edit an Existing Risk")
         if not risks:
             st.info("No risks are available to edit yet. Add a risk first.")
         else:
@@ -270,20 +278,20 @@ def render_manage_risks_page(risks: list[dict[str, Any]]) -> None:
                 key="edit_risk_selector",
             )
             chosen = risk_map[chosen_label]
-            payload = _render_risk_fields(f"edit_{chosen['id']}", defaults=chosen)
-            if st.button("Save Changes", type="primary", key="btn_save_edit_risk"):
-                try:
-                    updated = update_risk(chosen["id"], payload)
-                    st.session_state["flash_success"] = (
-                        f"Updated {updated['risk_code']} ({updated['title']}) — "
-                        f"Inherent Score: {updated['score']} ({updated['level']})."
-                    )
-                    st.rerun()
-                except (ValueError, LookupError) as exc:
-                    _show_validation_errors(ValueError(str(exc)))
+            with st.container(border=True):
+                payload = _render_risk_fields(f"edit_{chosen['id']}", defaults=chosen)
+                if st.button("Save Changes", type="primary", key="btn_save_edit_risk"):
+                    try:
+                        updated = update_risk(chosen["id"], payload)
+                        st.session_state["flash_success"] = (
+                            f"Updated {updated['risk_code']} ({updated['title']}) — "
+                            f"Inherent Score: {updated['score']} ({updated['level']})."
+                        )
+                        st.rerun()
+                    except (ValueError, LookupError) as exc:
+                        _show_validation_errors(ValueError(str(exc)))
 
     with delete_tab:
-        st.subheader("Delete a Risk")
         if not risks:
             st.info("No risks are available to delete.")
         else:
@@ -299,37 +307,57 @@ def render_manage_risks_page(risks: list[dict[str, Any]]) -> None:
             target = risk_map[chosen_label]
 
             with st.container(border=True):
-                st.markdown(f"**{target['risk_code']}: {target['title']}**")
-                st.write(target["description"])
-                st.caption(
-                    f"Category: {target['category']} | NIST CSF 2.0: {target['nist_function']} | "
-                    f"Owner: {target['owner']} | Inherent Score: {target['score']} ({target['level']})"
+                target_badge = badge_html(target["level"], f"{target['score']} · {target['level']}")
+                target_status = status_badge_html(target["status"])
+                st.markdown(
+                    compact_html(
+                        f"""
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+                            <div style="flex:1;min-width:240px;">
+                                <div class="nr-meta-key" style="color:#FF4D5E;">{html.escape(target['risk_code'])}</div>
+                                <div style="font-family:Space Grotesk,sans-serif;font-size:1.12rem;font-weight:700;color:#FFFFFF;margin:0.12rem 0 0.4rem 0;">
+                                    {html.escape(target['title'])}
+                                </div>
+                                <div style="font-size:0.88rem;color:#C8C2C7;margin-bottom:0.55rem;">
+                                    {html.escape(target['description'])}
+                                </div>
+                                <div style="font-size:0.8rem;color:#9C9499;">
+                                    {html.escape(target['category'])} · NIST CSF 2.0: {html.escape(target['nist_function'])} · Owner: {html.escape(target['owner'])}
+                                </div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:0.45rem;align-items:flex-end;">
+                                {target_badge}{target_status}
+                            </div>
+                        </div>
+                        """
+                    ),
+                    unsafe_allow_html=True,
                 )
+                st.markdown("<div style='height:0.85rem;'></div>", unsafe_allow_html=True)
 
-            pending_id = st.session_state.get("pending_delete_id")
-            if pending_id != target["id"]:
-                if st.button("Delete Risk", type="secondary", key="btn_arm_delete"):
-                    st.session_state["pending_delete_id"] = target["id"]
-                    st.rerun()
-            else:
-                st.warning(
-                    f"Are you sure you want to permanently delete **{target['risk_code']} — "
-                    f"{target['title']}**? This action cannot be undone."
-                )
-                c_yes, c_no = st.columns([1, 1])
-                with c_yes:
-                    if st.button("Confirm Permanent Delete", type="primary", key="btn_confirm_delete"):
-                        removed = delete_risk(target["id"])
-                        st.session_state.pop("pending_delete_id", None)
-                        if removed:
-                            st.session_state["flash_success"] = (
-                                f"Deleted {target['risk_code']} — {target['title']}."
-                            )
-                        else:
-                            st.error("Risk was already removed.")
+                pending_id = st.session_state.get("pending_delete_id")
+                if pending_id != target["id"]:
+                    if st.button("Delete Risk", type="secondary", key="btn_arm_delete"):
+                        st.session_state["pending_delete_id"] = target["id"]
                         st.rerun()
-                with c_no:
-                    if st.button("Cancel", key="btn_cancel_delete"):
-                        st.session_state.pop("pending_delete_id", None)
-                        st.rerun()
-
+                else:
+                    st.warning(
+                        f"Are you sure you want to permanently delete **{target['risk_code']} — "
+                        f"{target['title']}**? This action cannot be undone."
+                    )
+                    c_yes, c_no = st.columns([1, 1])
+                    with c_yes:
+                        if st.button("Confirm Permanent Delete", type="primary", key="btn_confirm_delete"):
+                            removed = delete_risk(target["id"])
+                            st.session_state.pop("pending_delete_id", None)
+                            if removed:
+                                st.session_state["flash_success"] = (
+                                    f"Deleted {target['risk_code']} — {target['title']}."
+                                )
+                            else:
+                                st.error("Risk was already removed.")
+                            st.rerun()
+                    with c_no:
+                        if st.button("Cancel", key="btn_cancel_delete"):
+                            st.session_state.pop("pending_delete_id", None)
+                            st.rerun()
