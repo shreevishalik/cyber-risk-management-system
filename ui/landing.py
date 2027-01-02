@@ -1,4 +1,4 @@
-"""Cinematic dark-crimson landing page (Home) for NovaRisk."""
+"""Cinematic dark-crimson landing page (Home) for RiskMiden."""
 
 from __future__ import annotations
 

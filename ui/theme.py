@@ -1,4 +1,4 @@
-"""Dark Crimson cybersecurity design system for NovaRisk.
+"""Dark Crimson cybersecurity design system for RiskMiden.
 
 Pure presentation layer: zero database, scoring, or export logic lives here.
 All dynamic text passed into HTML helpers is escaped via html.escape().
@@ -11,7 +11,7 @@ from typing import Any
 
 import streamlit as st
 
-BRAND_NAME = "NovaRisk"
+BRAND_NAME = "RiskMiden"
 BRAND_TAGLINE = "CYBER RISK MANAGEMENT"
 
 CRIMSON_COLORS = {
@@ -1044,7 +1044,7 @@ def inject_theme(is_landing: bool = False) -> None:
 
 
 def render_sidebar_brand(company_name: str) -> None:
-    """Render the original NovaRisk brand mark inside the inner-page sidebar."""
+    """Render the original RiskMiden brand mark inside the inner-page sidebar."""
     st.markdown(
         compact_html(
             f"""

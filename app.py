@@ -1,8 +1,8 @@
-"""Streamlit entry point for NovaRisk — Cybersecurity Risk Management System."""
+"""Streamlit entry point for RiskMiden — Cybersecurity Risk Management System."""
 
 import streamlit as st
 
-from config import APP_TITLE, COMPANY_NAME, NIST_FUNCTION_DESCRIPTIONS
+from config import APP_TITLE, BASE_DIR, COMPANY_NAME, NIST_FUNCTION_DESCRIPTIONS
 from database import get_all_risks, seed_if_empty
 from ui.dashboard import render_dashboard_page
 from ui.exports import render_exports_page
@@ -13,6 +13,7 @@ from ui.theme import inject_theme, render_sidebar_brand
 
 st.set_page_config(
     page_title=APP_TITLE,
+    page_icon=str(BASE_DIR / "assets" / "favicon.png"),
     layout="wide",
     initial_sidebar_state="expanded",
 )

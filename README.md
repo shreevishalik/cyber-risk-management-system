@@ -1,4 +1,4 @@
-# NovaRisk — Cybersecurity Risk Assessment & Management System
+# RiskMiden — Cybersecurity Risk Assessment & Management System
 
 A local, portfolio-grade Governance, Risk & Compliance (GRC) web application built for **NovaCart Retail Ltd.** — a fictional mid-sized e-commerce company that stores customer profiles, delivery addresses, order histories, and payment processor tokens.
 
