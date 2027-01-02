@@ -60,7 +60,14 @@ cyber-risk-management-system/
 │   ├── test_register_filters.py
 │   ├── test_dashboard.py
 │   └── test_exports.py
-├── data/                   # Created at runtime: SQLite DB (gitignored)
+├── docs/                   # Folder that contains the screenshots
+│   ├── screenshot/
+│       ├── landing.png
+│       ├── dashboard.png
+│       ├── register.png
+│       ├── export.png
+│       └── manage_risks.png
+├── data/                  └──
 ├── exports/                # Optional local exports folder (gitignored)
 ├── requirements.txt
 └── .gitignore
