@@ -69,8 +69,8 @@ cyber-risk-management-system/
 │       ├── register.png
 │       ├── export.png
 │       └── manage_risks.png
-├── data/                  └──
-├── exports/                # Optional local exports folder (gitignored)
+├── data/                   # (gitignored)
+├── exports/                # (gitignored)
 ├── requirements.txt
 └── .gitignore
 ```
