@@ -147,11 +147,11 @@ Each risk is mapped to its primary official **NIST Cybersecurity Framework (CSF)
 
 | View | Screenshot |
 |---|---|
-| Home Landing Page | ![Landing Page](docs/screenshots/landing.png) |
-| Executive Dashboard & 5×5 Matrix | ![Dashboard](docs/screenshots/dashboard.png) |
-| Risk Register & Inspector | ![Risk Register](docs/screenshots/register.png) |
-| Manage Risks (Add / Edit / Delete) | ![Manage Risks](docs/screenshots/manage_risks.png) |
-| Reports & Exports | ![Reports & Exports](docs/screenshots/exports.png) |
+| Home Landing Page | ![Landing Page](docs/screenshot/landing.png) |
+| Executive Dashboard & 5×5 Matrix | ![Dashboard](docs/screenshot/dashboard.png) |
+| Risk Register & Inspector | ![Risk Register](docs/screenshot/register.png) |
+| Manage Risks (Add / Edit / Delete) | ![Manage Risks](docs/screenshot/manage_risks.png) |
+| Reports & Exports | ![Reports & Exports](docs/screenshot/exports.png) |
 
 ---
 
