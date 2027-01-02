@@ -67,7 +67,7 @@ def render_exports_page(risks: list[dict[str, Any]]) -> None:
             st.download_button(
                 label="Download Excel Register (.xlsx)",
                 data=excel_bytes,
-                file_name=f"novacart_risk_register_{today_stamp}.xlsx",
+                file_name=f"riskmiden_risk_register_{today_stamp}.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 type="primary",
                 width="stretch",
@@ -99,7 +99,7 @@ def render_exports_page(risks: list[dict[str, Any]]) -> None:
             st.download_button(
                 label="Download Word Report (.docx)",
                 data=word_bytes,
-                file_name=f"novacart_risk_assessment_report_{today_stamp}.docx",
+                file_name=f"riskmiden_risk_assessment_report_{today_stamp}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 type="primary",
                 width="stretch",

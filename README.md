@@ -1,6 +1,6 @@
 # RiskMiden — Cybersecurity Risk Assessment & Management System
 
-A local, portfolio-grade Governance, Risk & Compliance (GRC) web application built for **NovaCart Retail Ltd.** — a fictional mid-sized e-commerce company that stores customer profiles, delivery addresses, order histories, and payment processor tokens.
+A local, portfolio-grade Governance, Risk & Compliance (GRC) web application built for **RiskMiden** — a fictional mid-sized e-commerce company that stores customer profiles, delivery addresses, order histories, and payment processor tokens.
 
 > **Fictional Data Notice:** All company names, risk entries, asset details, owners, and assessment figures in this project are **100% fictional** and created strictly for educational and portfolio demonstration purposes.
 

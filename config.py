@@ -3,7 +3,7 @@
 from pathlib import Path
 
 APP_TITLE = "Cybersecurity Risk Assessment & Management System"
-COMPANY_NAME = "NovaCart Retail Ltd."
+COMPANY_NAME = "RiskMiden"
 COMPANY_SUMMARY = (
     "Fictional mid-sized online retail company storing customer profiles, "
     "delivery addresses, order histories, support tickets, and payment processor tokens."

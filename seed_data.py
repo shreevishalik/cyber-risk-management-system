@@ -1,4 +1,4 @@
-"""Fictional initial risk register for NovaCart Retail Ltd.
+"""Fictional initial risk register for RiskMiden.
 
 All company details, systems, owners, and scenarios are 100% fictional and
 created solely for educational / portfolio purposes.
@@ -198,7 +198,7 @@ INITIAL_RISKS = [
         "title": "Third-Party Vendor Data Breach",
         "description": (
             "An external courier or email-marketing vendor handling customer names and "
-            "delivery addresses could suffer a breach exposing NovaCart customer data."
+            "delivery addresses could suffer a breach exposing RiskMiden customer data."
         ),
         "category": "Third-Party Risk",
         "asset_affected": "Customer shipping and marketing records shared with partners",
