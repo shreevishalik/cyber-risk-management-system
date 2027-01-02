@@ -138,15 +138,13 @@ Each risk is mapped to its primary official **NIST Cybersecurity Framework (CSF)
 
 ## Screenshots
 
-Add screenshots captured from your running app into `docs/screenshots/` and update the links below:
-
 | View | Screenshot |
 |---|---|
-| Home Landing Page | `docs/screenshots/landing.png` *(placeholder)* |
-| Executive Dashboard & 5×5 Matrix | `docs/screenshots/dashboard.png` *(placeholder)* |
-| Risk Register & Inspector | `docs/screenshots/register.png` *(placeholder)* |
-| Manage Risks (Add / Edit / Delete) | `docs/screenshots/manage_risks.png` *(placeholder)* |
-| Reports & Exports | `docs/screenshots/exports.png` *(placeholder)* |
+| Home Landing Page | ![Landing Page](docs/screenshots/landing.png) |
+| Executive Dashboard & 5×5 Matrix | ![Dashboard](docs/screenshots/dashboard.png) |
+| Risk Register & Inspector | ![Risk Register](docs/screenshots/register.png) |
+| Manage Risks (Add / Edit / Delete) | ![Manage Risks](docs/screenshots/manage_risks.png) |
+| Reports & Exports | ![Reports & Exports](docs/screenshots/exports.png) |
 
 ---
 
